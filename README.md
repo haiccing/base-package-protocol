@@ -3,16 +3,18 @@
 The protocol protocol: it activates and deactivates the protocols an mrepo offers to the outside.
 
 Every protocol of the packages an mrepo links is loaded when its runtime
-starts. A request from outside is accepted only for a protocol that is
-active, and nothing is active by default. `protocol/activate` opens one,
-`protocol/deactivate` closes it again. They are run from the hooks of the
-mrepo's status transitions, which the package that defines the mrepo drops
-into its runtime layer.
+starts. Nothing is active by default. `protocol/activate` records one in
+the active protocols, `protocol/deactivate` takes it out again. They are
+run from the hooks of the mrepo's status transitions, laid by the
+package that defines the mrepo. Nothing gates on activation for now:
+every protocol loaded can be requested (`base-docs-package`,
+`mrepo/protocols`, "Gate").
 
 ## Links
 
 - [activate](modules/pear-full-square/mrepo-base-protocol/external/activate/)
 - [deactivate](modules/pear-full-square/mrepo-base-protocol/external/deactivate/)
+- [types](types/)
 - [test](test/)
 - [test-reports](test-reports/)
 - [modules](modules/)
@@ -20,7 +22,8 @@ into its runtime layer.
 ## Hooks
 
 The protocols are opened and closed by the hooks' lines, a file a
-transition (`mrepo/runtime/hooks/<transition>.haicc`):
+transition in a package (`mrepo/runtime/hooks/<transition>.haicc`), one
+record in an mrepo (the hooks topic, `/runtime/hooks`):
 
 ```
 boot.haicc     protocol/activate . info
@@ -34,11 +37,13 @@ stop.haicc     protocol/deactivate . boot
 
 ## Active protocols
 
-The active set is the `protocols` layer: one file a protocol,
-`/protocols/<protocol>.json`, holding its config. The `protocol` protocol
-itself is opened by the runtime as it starts; for base it is open to
-the outside too (the restrictions lifted), each request tagged by its
-trigger.
+The active set is the `protocols` layer's one topic (`/protocols`):
+its value an `active-protocols`, the document of the active protocols
+by name, each its config as the runtime loaded it, a `protocol-config`
+(this package's types, `types/`); a record a change, by the update
+helper. The `protocol` protocol itself is activated by the runtime as
+it starts, its own request. Read by what asks whether one is active
+(`haicc/goto`'s dispatch).
 
 ## Config
 
@@ -54,4 +59,7 @@ The `protocol` protocol's, in `protocol.js`; no state.
 - `protocol.js`: the `protocol` protocol, its config and its actions,
   from `mrepo-base-protocol`.
 - `main.js`: the dispatcher, the bundle's main, generated.
-- No structure of its own: the `protocols` layer is the runtime package's.
+- `types/`: `protocol-config` and `active-protocols`, checked in its
+  `types` test.
+- No structure of its own: the `protocols` layer is the runtime
+  package's, its variant laid by it (`avro/variants/protocols`).

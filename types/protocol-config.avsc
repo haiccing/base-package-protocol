@@ -1,0 +1,43 @@
+{
+  "type": "record",
+  "name": "haiccing.basePackageProtocol.protocolConfig",
+  "doc": "A protocol's config, as its package's protocol.js gives it and the runtime loads it: its package, what it is, its default action, its actions. The protocol package's type, the runtime reading it (a type is the package's whose concern its content is). Each field's reader named in its doc",
+  "fields": [
+    {
+      "name": "package",
+      "type": "string",
+      "doc": "the package that brings it, <org>/<package>. Read by nothing yet"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "what the protocol is, said. Read by the help's annotation (where a protocol is offered)"
+    },
+    {
+      "name": "default",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "the action taken when a command names the protocol alone (haicc: goto). Read by the request module's interpret"
+    },
+    {
+      "name": "actions",
+      "type": {
+        "type": "map",
+        "values": {
+          "type": "record",
+          "name": "haiccing.basePackageProtocol.actionConfig",
+          "doc": "An action's config: where it is offered, what it needs, the states that allow it",
+          "fields": [
+            { "name": "uris", "type": { "type": "array", "items": "string" }, "doc": "where it is offered, patterns written as the outside writes a URI, standing at main: . the mrepo itself, <name> any one segment, x/** everything below, ** anywhere. Read by the request module's check (matches)" },
+            { "name": "target", "type": "boolean", "default": false, "doc": "it needs a target, the URI as written not the mrepo itself. Read by the request module's check (missing)" },
+            { "name": "args", "type": { "type": "array", "items": "string" }, "default": [], "doc": "its arguments by name, in order, one ending in ? optional. Read by the request module's check (missing)" },
+            { "name": "states", "type": ["null", { "type": "array", "items": "string" }], "default": null, "doc": "the service states that allow it, for an action that moves the state. Read by the request module's check (as it executes)" },
+            { "name": "command", "type": "boolean", "default": false, "doc": "the words after its URI are a command, passed on as written (haicc/goto). Read by the request module's flags (a list after its URI that step's)" },
+            { "name": "description", "type": "string", "doc": "what the action does, said. Read by the help's annotation" }
+          ]
+        }
+      },
+      "doc": "its actions by name. Read by the request module's check, from the configs the runtime loaded"
+    }
+  ]
+}

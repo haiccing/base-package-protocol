@@ -1,6 +1,6 @@
 # deactivate
 
-Makes an active protocol inactive again: requests from outside are no longer accepted for it.
+Makes an active protocol inactive again: out of the active protocols.
 
 The protocol stays loaded: the mrepo's own requests still reach it, and it
 can be activated again.
@@ -15,8 +15,8 @@ can be activated again.
 
 ## Returns
 
-What it did, said: `Deactivated <protocol>: requests from outside are
-refused for it.`
+What it did, said: `Deactivated <protocol>: out of the active
+protocols.`
 
 ## Errors
 
@@ -25,5 +25,6 @@ refused for it.`
 
 ## Design
 
-Its file is removed from the protocols layer. Run from a hook on the
-service's `stop`, to close what `start` opened.
+Taken out of the active protocols' document by the update helper (its
+value null), the new record written. Run from a hook on the service's
+`stop`, to close what `start` opened.

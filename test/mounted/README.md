@@ -13,8 +13,8 @@ minimal execution in memory.
 - **Its config, value by value**: the package that brings it; both
   actions at the mrepo itself, each taking one argument, the protocol's
   name; no default action, no state, no target.
-- **Its actions**: what `activate` writes into the protocols layer and
-  what `deactivate` removes, what each says it did, each refusal, and that a
+- **Its actions**: what `activate` and `deactivate` write, a record of
+  the active protocols each (the document by name), what each says it did, each refusal, and that a
   refusal writes nothing.
 - **Nothing forgotten**: the last test fails when the config names an
   action that was not run here, or one that wrote nothing into the
@@ -23,7 +23,7 @@ minimal execution in memory.
 ## Not here
 
 The protocol in a running mrepo: its actions requested through the inbox,
-fired by hooks at boot and on the service's transitions, and the gate
-that refuses a request for a protocol that is not active. That needs a
+fired by hooks at boot and on the service's transitions (no gate on
+activation for now: `base-docs-package`, `mrepo/protocols`, "Gate"). That needs a
 test mrepo; until this package has one, it is covered by the boot
 component's test.

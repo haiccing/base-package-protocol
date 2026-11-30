@@ -1,43 +1,46 @@
 // The actions on a context written here: its files by URI, the protocols
-// its runtime loaded.
+// its runtime loaded; what is put read back as if committed.
 import test from 'brittle'
-import { activate, deactivate, activeAt } from '../index.js'
+import { activate, deactivate, activeOf, ACTIVE, ACTIVE_TYPE } from '../index.js'
 
 function context (protocols) {
   const files = {}
   const exec = {
     runtime: { protocols },
+    // a topic's records, as an execution selects and reads them
+    select: async u => Object.keys(files).filter(p => p.startsWith(u.slice(0, -1)) && !p.slice(u.length - 1).includes('/')).map(p => [p]),
     read: async uri => { if (!(uri in files)) throw new Error('none'); return files[uri] },
-    // the rest of an execution context, standing in: a file that may not
-    // be there, the log (kept: entries, a line each), a step run as it is
-    find: async function (p) { try { return await this.read(p) } catch { return null } },
     log: function (level, event, line) { if (typeof line !== 'string') throw new Error('not a log entry: a line'); (this.entries ??= []).push({ level, event, line }) },
-    step: async function (event, line, fn, level = 'verbose') { const r = await fn(); (this.entries ??= []).push({ level, event, line: typeof line === 'function' ? line(r) : line }); return r },
-    put: (uri, bytes) => { files[uri] = Buffer.from(bytes) },
-    remove: uri => { delete files[uri] }
+    put: (uri, bytes) => { files[uri] = Buffer.from(bytes) }
   }
   return { exec, files }
 }
 const HELP = { package: 'org/help', actions: { get: { uris: ['**'] } } }
+const records = files => Object.keys(files).filter(p => p.startsWith(`${ACTIVE}/`)).sort().map(p => JSON.parse(files[p].toString()))
 
-test('activate: a loaded protocol\'s config written; one not loaded, no name', async (t) => {
-  const { exec, files } = context({ help: HELP, boot: {} })
-  t.alike(await activate(exec, { uri: ['.'], args: ['help'] }), 'Activated help: requests from outside are accepted for it.')
-  t.alike(JSON.parse(files['/protocols/help.json'].toString()), HELP, 'its config, as the runtime loaded it, in the protocols layer')
-  t.alike(await activate(exec, { uri: ['.'], args: ['help'] }), 'Activated help: requests from outside are accepted for it.', 'active already: written again, nothing else')
+test('activate: the active protocols, one topic: a record a change, its value the document of the active protocols by name; one not loaded, no name', async (t) => {
+  const { exec, files } = context({ help: HELP, boot: { actions: {} } })
+  t.is(await activate(exec, { uri: ['.'], args: ['help'] }), 'Activated help: recorded in the active protocols.')
+  const [first] = records(files)
+  t.alike([first.topic, first.headers.valueType, first.value], [ACTIVE, ACTIVE_TYPE, { protocols: { help: HELP } }], 'its config, as the runtime loaded it, in the document by name')
+  await activate(exec, { uri: ['.'], args: ['boot'] })
+  t.alike(await activeOf(exec), { help: HELP, boot: { actions: {} } }, 'another: the latest record, both')
+  await activate(exec, { uri: ['.'], args: ['help'] })
+  t.is(records(files).length, 3, 'active already: a record again, a repeat appended')
   await t.exception(activate(exec, { uri: ['.'], args: ['rest'] }), /no protocol: rest \(boot, help\)/)
   await t.exception(activate(exec, { uri: ['.'] }), /missing argument: protocol/)
 })
 
-test('deactivate: its file removed; one not active, no name', async (t) => {
-  const { exec, files } = context({ help: HELP })
+test('deactivate: out of the document, a record; one not active, no name', async (t) => {
+  const { exec } = context({ help: HELP })
   await activate(exec, { uri: ['.'], args: ['help'] })
-  t.alike(await deactivate(exec, { uri: ['.'], args: ['help'] }), 'Deactivated help: requests from outside are refused for it.')
-  t.absent('/protocols/help.json' in files, 'out of the protocols layer')
+  t.is(await deactivate(exec, { uri: ['.'], args: ['help'] }), 'Deactivated help: out of the active protocols.')
+  t.alike(await activeOf(exec), {}, 'out of the latest')
   await t.exception(deactivate(exec, { uri: ['.'], args: ['help'] }), /not active: help/)
   await t.exception(deactivate(exec, { uri: ['.'] }), /missing argument: protocol/)
 })
 
-test('where the active set is: the protocols layer, a file a protocol', (t) => {
-  t.is(activeAt('boot'), '/protocols/boot.json')
+test('where the active protocols are: the protocols layer, one topic; none: {}', async (t) => {
+  t.alike([ACTIVE, ACTIVE_TYPE], ['/protocols', 'haiccing/base-package-protocol/active-protocols'])
+  t.alike(await activeOf(context({}).exec), {}, 'no record: none active')
 })

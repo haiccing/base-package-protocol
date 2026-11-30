@@ -8,11 +8,13 @@ import test from '../../modules/node_modules/brittle/index.js'
 import * as mounted from '../../protocol.js'
 
 // An execution as an action sees it: the protocols its runtime loaded, the
-// files it reads by URI, its writes kept in order.
+// files it reads by URI (a topic's records selected), its writes kept in
+// order.
 function execution (protocols = {}, files = {}) {
   const writes = []
   const exec = {
     runtime: { protocols },
+    select: async u => Object.keys(files).filter(p => p.startsWith(u.slice(0, -1)) && !p.slice(u.length - 1).includes('/')).map(p => [p, {}]),
     read: async uri => { if (!(uri in files)) throw new Error(`nothing at ${uri}`); return files[uri] },
     // the rest of an execution context, standing in: a file that may not
     // be there, the log (kept: entries, a line each), a step run as it is
@@ -24,7 +26,7 @@ function execution (protocols = {}, files = {}) {
   }
   return { exec, writes, files }
 }
-const HELP = { package: 'org/help', description: 'Help.', actions: { get: { uris: ['**'] } } }
+const INFO = { package: 'org/info', description: 'Info.', actions: { get: { uris: ['**'] } } }
 const ran = new Set()
 // an action that wrote into the execution's log as it ran: every one must
 const logged = new Set()
@@ -55,32 +57,36 @@ test('its config, value by value', (t) => {
   }
 })
 
-test('activate: the loaded protocol\'s config written into the protocols layer', async (t) => {
-  const { exec, writes } = execution({ help: HELP, boot: {} })
-  t.alike(await act('activate', exec, { uri: ['.'], args: ['help'] }), 'Activated help: requests from outside are accepted for it.', 'what it says it did')
-  t.alike(writes, [['put', '/protocols/help.json', HELP]], 'one write: its config, as the runtime loaded it, at /protocols/help.json')
-  t.alike(await act('activate', exec, { uri: ['.'], args: ['help'] }), 'Activated help: requests from outside are accepted for it.', 'active already: the same answer')
-  t.alike(writes.length, 2, 'written again, nothing else')
-  await t.exception(act('activate', exec, { uri: ['.'], args: ['rest'] }), /no protocol: rest \(boot, help\)/, 'a protocol that is not loaded: refused, those that are named')
+// the active protocols' document, each write's
+const documentOf = w => (w[0] === 'put' && /^\/protocols\/\d{13}\.json$/.test(w[1]) ? w[2].value.protocols : null)
+
+test('activate: the loaded protocol\'s config recorded in the active protocols, a record', async (t) => {
+  const { exec, writes } = execution({ info: INFO, boot: {} })
+  t.alike(await act('activate', exec, { uri: ['.'], args: ['info'] }), 'Activated info: recorded in the active protocols.', 'what it says it did')
+  t.alike([writes.length, documentOf(writes[0]), writes[0][2].headers.valueType], [1, { info: INFO }, 'haiccing/base-package-protocol/active-protocols'], 'one write: a record of the protocols layer\'s topic, the document by name, its config as the runtime loaded it')
+  t.alike(await act('activate', exec, { uri: ['.'], args: ['info'] }), 'Activated info: recorded in the active protocols.', 'active already: the same answer')
+  t.alike([writes.length, documentOf(writes[1])], [2, { info: INFO }], 'a record again, the same document')
+  await t.exception(act('activate', exec, { uri: ['.'], args: ['rest'] }), /no protocol: rest \(boot, info\)/, 'a protocol that is not loaded: refused, those that are named')
   await t.exception(act('activate', exec, { uri: ['.'] }), /missing argument: protocol/, 'no name: said')
   t.is(writes.length, 2, 'a refusal writes nothing')
 })
 
-test('deactivate: its file removed from the protocols layer', async (t) => {
-  const { exec, writes, files } = execution({ help: HELP }, { '/protocols/help.json': Buffer.from(JSON.stringify(HELP)) })
-  t.alike(await act('deactivate', exec, { uri: ['.'], args: ['help'] }), 'Deactivated help: requests from outside are refused for it.', 'what it says it did')
-  t.alike(writes, [['remove', '/protocols/help.json']], 'one write: the file removed')
-  t.absent('/protocols/help.json' in files, 'no longer active')
-  await t.exception(act('deactivate', exec, { uri: ['.'], args: ['help'] }), /not active: help/, 'not active: refused')
+test('deactivate: out of the active protocols, a record', async (t) => {
+  const { exec, writes } = execution({ info: INFO, boot: {} })
+  await act('activate', exec, { uri: ['.'], args: ['info'] })
+  await act('activate', exec, { uri: ['.'], args: ['boot'] })
+  t.alike(await act('deactivate', exec, { uri: ['.'], args: ['info'] }), 'Deactivated info: out of the active protocols.', 'what it says it did')
+  t.alike([writes.length, documentOf(writes[2])], [3, { boot: {} }], 'one write: the document without it')
+  await t.exception(act('deactivate', exec, { uri: ['.'], args: ['info'] }), /not active: info/, 'not active: refused')
   await t.exception(act('deactivate', exec, { uri: ['.'] }), /missing argument: protocol/, 'no name: said')
-  t.is(writes.length, 1, 'a refusal writes nothing')
+  t.is(writes.length, 3, 'a refusal writes nothing')
 })
 
-test('activate, then deactivate: the layer as it was', async (t) => {
-  const { exec, files } = execution({ help: HELP })
-  await act('activate', exec, { uri: ['.'], args: ['help'] })
-  await act('deactivate', exec, { uri: ['.'], args: ['help'] })
-  t.alike(Object.keys(files), [], 'nothing left in the protocols layer')
+test('activate, then deactivate: none active', async (t) => {
+  const { exec, writes } = execution({ info: INFO })
+  await act('activate', exec, { uri: ['.'], args: ['info'] })
+  await act('deactivate', exec, { uri: ['.'], args: ['info'] })
+  t.alike(documentOf(writes.at(-1)), {}, 'the latest: an empty document')
 })
 
 test('every action the config names was run here', (t) => {

@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-package-protocol",
-  "content": "0776d6f9531868101ec485e96ff052411eaf563d9bfac381d6424defe0338817",
+  "content": "ee10f43333908e0140f53ad6991956d63a5c761d9b3d4cb9472418f2a16038a8",
   "bare": "v1.36.0",
-  "date": "2026-11-30T09:26:45.237Z",
+  "date": "2026-11-30T22:32:47.754Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -14,8 +14,21 @@
         "total": 6
       },
       "asserts": {
-        "passed": 31,
-        "total": 31
+        "passed": 30,
+        "total": 30
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/types",
+      "ok": true,
+      "tests": {
+        "passed": 3,
+        "total": 3
+      },
+      "asserts": {
+        "passed": 14,
+        "total": 14
       },
       "failures": []
     },
@@ -92,8 +105,86 @@
         "total": 3
       },
       "asserts": {
+        "passed": 12,
+        "total": 12
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mrepo-base-request",
+      "ok": true,
+      "tests": {
+        "passed": 39,
+        "total": 39
+      },
+      "asserts": {
+        "passed": 341,
+        "total": 341
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mrepo-base-xpath",
+      "ok": true,
+      "tests": {
         "passed": 10,
         "total": 10
+      },
+      "asserts": {
+        "passed": 101,
+        "total": 101
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mycelium-avro",
+      "ok": true,
+      "tests": {
+        "passed": 11,
+        "total": 11
+      },
+      "asserts": {
+        "passed": 86,
+        "total": 86
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mycelium-container-document",
+      "ok": true,
+      "tests": {
+        "passed": 1,
+        "total": 1
+      },
+      "asserts": {
+        "passed": 8,
+        "total": 8
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mycelium-git",
+      "ok": true,
+      "tests": {
+        "passed": 144,
+        "total": 144
+      },
+      "asserts": {
+        "passed": 804,
+        "total": 804
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mycelium-topic-folder",
+      "ok": true,
+      "tests": {
+        "passed": 9,
+        "total": 9
+      },
+      "asserts": {
+        "passed": 50,
+        "total": 50
       },
       "failures": []
     },
@@ -107,6 +198,32 @@
       "asserts": {
         "passed": 217,
         "total": 217
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mycelium-value",
+      "ok": true,
+      "tests": {
+        "passed": 3,
+        "total": 3
+      },
+      "asserts": {
+        "passed": 16,
+        "total": 16
+      },
+      "failures": []
+    },
+    {
+      "unit": "/test/modules/pear-full-square/mycelium-value-json",
+      "ok": true,
+      "tests": {
+        "passed": 1,
+        "total": 1
+      },
+      "asserts": {
+        "passed": 3,
+        "total": 3
       },
       "failures": []
     },
@@ -144,8 +261,8 @@
         "total": 28
       },
       "asserts": {
-        "passed": 106,
-        "total": 106
+        "passed": 108,
+        "total": 108
       },
       "failures": []
     }

@@ -1,11 +1,13 @@
 // deactivate: protocol/deactivate . <protocol>, an active protocol made inactive (README.md beside it).
-import { activeAt } from '../../internal/config.js'
+import { update, pathOf } from 'mycelium-topic-folder'
+import { ACTIVE, ACTIVE_TYPE, activeOf } from '../../internal/config.js'
 
 export async function deactivate (exec, { args = [] }) {
   const [name] = args
   if (!name) throw new Error('missing argument: protocol')
-  if (await exec.find(activeAt(name)) === null) throw new Error(`not active: ${name}`)
-  exec.remove(activeAt(name))
-  exec.log('verbose', 'deactivated', 'Its file removed from the protocols layer.')
-  return `Deactivated ${name}: requests from outside are refused for it.`
+  if (!(await activeOf(exec))[name]) throw new Error(`not active: ${name}`)
+  const rec = await update(exec, ACTIVE, ACTIVE_TYPE, 'protocols', [{ key: name, value: null }])
+  exec.put(pathOf(ACTIVE, rec.offset), Buffer.from(JSON.stringify(rec) + '\n'))
+  exec.log('verbose', 'deactivated', 'Taken out of the active protocols.')
+  return `Deactivated ${name}: out of the active protocols.`
 }

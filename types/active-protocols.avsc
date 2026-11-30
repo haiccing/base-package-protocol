@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "haiccing.basePackageProtocol.activeProtocols",
+  "doc": "The active protocols of an mrepo, the value of its protocols layer's one topic (/protocols): the document of the active protocols by name, a named record of one field holding the map (is-like the map). Changed by protocol/activate and protocol/deactivate through the update helper, a record a change; read by what asks whether one is active (haicc/goto's dispatch); nothing gates on it for now",
+  "fields": [
+    {
+      "name": "protocols",
+      "type": { "type": "map", "values": "haiccing.basePackageProtocol.protocolConfig" },
+      "doc": "each active protocol by its name, its config as the runtime loaded it"
+    }
+  ]
+}
