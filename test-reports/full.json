@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-package-protocol",
-  "content": "ee10f43333908e0140f53ad6991956d63a5c761d9b3d4cb9472418f2a16038a8",
+  "content": "a99d33ec9b1be30e0d0f2b99286a59e7736cf7ea95fd46449f2800bd41a9e7f3",
   "bare": "v1.36.0",
-  "date": "2026-11-30T22:32:47.754Z",
+  "date": "2026-12-01T04:16:02.447Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -127,12 +127,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-xpath",
       "ok": true,
       "tests": {
-        "passed": 10,
-        "total": 10
+        "passed": 11,
+        "total": 11
       },
       "asserts": {
-        "passed": 101,
-        "total": 101
+        "passed": 111,
+        "total": 111
       },
       "failures": []
     },
@@ -231,12 +231,12 @@
       "unit": "/test/modules/pear-full-square/mycelium-xpath",
       "ok": true,
       "tests": {
-        "passed": 22,
-        "total": 22
+        "passed": 25,
+        "total": 25
       },
       "asserts": {
-        "passed": 152,
-        "total": 152
+        "passed": 170,
+        "total": 170
       },
       "failures": []
     },
