@@ -20,7 +20,8 @@ its variant laid by the runtime package in every mrepo
   package's, though the runtime loads it and the request module reads
   it.
 - **Written with**: `mrepo-base-protocol`, `activate` and `deactivate`,
-  by the update helper (`mycelium-topic-folder`'s `update`), by code
+  by `updateOf` (`mrepo-base-request`'s: `mycelium-topic-folder`'s
+  `merged` on the latest read through `exec.xpath`), by code
   made for it, no schema held at runtime. That what it writes is of
   this type is checked at build time, in this package's `types` test,
   by compatibility (`base-docs-avro`, "Build time and runtime apart").
